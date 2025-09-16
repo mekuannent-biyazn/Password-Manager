@@ -6,7 +6,11 @@ const { globalLimiter } = require("./middlewares/rateLimiteMiddleware");
 const passwordRoute = require("./routes/passwordRoute");
 const adminRoute = require("./routes/adminRoute");
 const session = require("express-session");
-const app = express();
+const cors = require("cors");
+
+const app = express(); // Initialize the app variable
+
+app.use(cors()); // Use CORS middleware after initializing the app variable
 
 app.use(express.json());
 app.use(helmet());
@@ -18,6 +22,13 @@ app.use(
     resave: false,
     saveUninitialized: true,
     cookie: { secure: false },
+  })
+);
+
+app.use(
+  cors({
+    origin: "http://localhost:3000", // Frontend URL
+    credentials: true,
   })
 );
 
