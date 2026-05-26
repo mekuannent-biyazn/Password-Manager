@@ -1,190 +1,366 @@
-# Authentication & Access
+# 🔐 Secure Password Vault API
 
-- Most routes are protected with JWT-based authentication (protect middleware).
-- Admin routes require elevated privileges (admin middleware).
-- User sessions are managed securely with OTP verification during registration.
+A secure RESTful API for managing password vaults with authentication, OTP verification, role-based authorization, and admin management features.
 
-# Admin Routes (adminRoute.js)
+---
 
-## These routes are restricted to Admin users only.
+# 🚀 Features
 
-1. **GET** `/api/admin/users`
+- JWT Authentication & Authorization
+- OTP Email Verification
+- Secure Password Vault Management
+- Role-Based Access Control (User / Admin)
+- Password Encryption & Secure Storage
+- Export Vault Data
+- Admin Dashboard APIs
+- User Profile Management
 
-- **Action**: Fetch all registered users.
-- **Access**: Admin only.
+---
 
-2. **GET** `/api/admin/items`
+# 🔑 Authentication & Access Control
 
-- **Action**: Fetch all saved password vault items from all users.
-- **Access**: Admin only.
+- Most routes are protected using **JWT Authentication**
+- Admin routes require **Admin privileges**
+- OTP verification is required during user registration
+- Users can only access their own vault items unless they are admins
 
-3. **POST** `/api/admin/set-role`
+---
 
-- **Action**: Change a user’s role (e.g., user → admin).
-- **Response Example:**
+# 📂 API Routes
+
+---
+
+# 👑 Admin Routes (`adminRoute.js`)
+
+> **Access:** Admin Only
+
+## 1. Get All Users
+
+### `GET /api/admin/users`
+
+Fetch all registered users.
+
+---
+
+## 2. Get All Vault Items
+
+### `GET /api/admin/items`
+
+Retrieve all password vault items from every user.
+
+---
+
+## 3. Set User Role
+
+### `POST /api/admin/set-role`
+
+Change a user's role.
+
+### Request Body
 
 ```json
 {
-"userId": "68c145fb822a18392b50c981",
-"role": "admin"
-}```
+  "userId": "68c145fb822a18392b50c981",
+  "role": "admin"
+}
+```
 
-- **Access**: Admin only.
+---
 
-4. **DELETE** `/api/admin/users/:userId`
+## 4. Delete User
 
-- **Action**: Delete a particular user by ID.
-- **Access**: Admin only.
+### `DELETE /api/admin/users/:userId`
 
-# Authentication & User Routes (authRoute.js)
+Delete a specific user by ID.
 
-## These routes handle user registration, login, logout, and verification.
+---
 
-1. **POST** `/api/users/register`
+# 🔐 Authentication & User Routes (`authRoute.js`)
 
-- **Action**: Register a new user.
-- **Response Example:**
-  ````json
-  {
+These routes handle user authentication, registration, verification, and profile management.
+
+---
+
+## 1. Register User
+
+### `POST /api/users/register`
+
+Register a new user account.
+
+### Request Body
+
+```json
+{
   "name": "John Doe",
   "email": "john@example.com",
   "password": "StrongPass123",
-  "confirmPassword":"StrongPass123"
-  }```
-`````
+  "confirmPassword": "StrongPass123"
+}
+```
 
-`````
+---
 
-2. **POST** `/api/users/login`
+## 2. Login User
 
-- **Action**: Authenticate a user and return a JWT token.
-- **Response Example:**
-  ```json
-  {
-    "email": "john@example.com",
-    "password": "StrongPass123"
-  }
-  ```
+### `POST /api/users/login`
 
-````
-3. **POST** `/api/users/logout`
+Authenticate user and return a JWT token.
 
-- **Action**: Log the user out (invalidate session/token).
-- **Access**: Authenticated users only
+### Request Body
 
-4. **POST** `/api/users/change-password`
+```json
+{
+  "email": "john@example.com",
+  "password": "StrongPass123"
+}
+```
 
-- **Action**: Allow users to update their password.
-- **Response Example:**
-  ```json
-  {
+---
+
+## 3. Logout User
+
+### `POST /api/users/logout`
+
+Logout the authenticated user and invalidate the session/token.
+
+> **Access:** Authenticated Users Only
+
+---
+
+## 4. Change Password
+
+### `POST /api/users/change-password`
+
+Update the logged-in user password.
+
+### Request Body
+
+```json
+{
   "oldPassword": "OldPass123",
   "newPassword": "NewStrongPass456"
-  }```
-- **Access**: Authenticated users only
+}
+```
 
-5. **GET** `/api/users/me`
+> **Access:** Authenticated Users Only
 
-- **Action**: Retrieve profile info of the logged-in user.
-- **Access**: Authenticated users only
+---
 
-6. **POST** `/api/users/verify-otp`
+## 5. Get Current User
 
-- **Action**: Verify OTP sent to user’s email during registration.
-- **Response Example:**
-  ```json
-  {
+### `GET /api/users/me`
+
+Retrieve the profile information of the logged-in user.
+
+> **Access:** Authenticated Users Only
+
+---
+
+## 6. Verify OTP
+
+### `POST /api/users/verify-otp`
+
+Verify OTP sent to the user's email during registration.
+
+### Request Body
+
+```json
+{
   "email": "mekuannent@gmail.com",
   "otp": "123456"
-  }```
+}
+```
 
-7. **POST** `/api/users/resend-otp`
+---
 
-- **Action**: Resend OTP if it expired or not received.
-- **Response Example:**
-  ```json
-  {
+## 7. Resend OTP
+
+### `POST /api/users/resend-otp`
+
+Resend OTP if expired or not received.
+
+### Request Body
+
+```json
+{
   "email": "mekuannent@gmail.com"
-  }```
+}
+```
 
-# Password Vault Routes (passwordRoute.js)
+---
 
-## These routes allow users to securely manage their password vault.
+# 🔒 Password Vault Routes (`passwordRoute.js`)
 
-- # All routes require authentication.
+> **Access:** All routes require authentication.
 
-1. **POST** `/api/password/`
+These routes allow users to securely manage their password vault.
 
-- **Action**: Create and save a new password vault item.
+---
 
-2. **GET** `/api/password/`
+## 1. Create Vault Item
 
-- **Action**: Get all vault items of the logged-in user.
+### `POST /api/password`
 
-3. **GET** `/api/password/export`
+Create and store a new password vault item.
 
-- **Action**: Export all vault items of the logged-in user.
+---
 
-4. **GET** `/api/password/:id`
+## 2. Get All Vault Items
 
-- **Action**: Retrieve a specific vault item by ID.
-- **Query Parameters**:
-- reveal=false (default) → password will be hiden .
-- **Access**: Authenticated users only (can only fetch their own vault items).
-- **Response Example:**
-  ```json
-  {
+### `GET /api/password`
+
+Retrieve all vault items belonging to the logged-in user.
+
+---
+
+## 3. Export Vault Data
+
+### `GET /api/password/export`
+
+Export all vault items of the authenticated user.
+
+---
+
+## 4. Get Single Vault Item
+
+### `GET /api/password/:id`
+
+Retrieve a specific vault item.
+
+### Query Parameters
+
+| Parameter | Default | Description |
+| ---------- | ------- | ----------- |
+| `reveal` | `false` | Password remains hidden |
+
+### Example Response
+
+```json
+{
   "id": "68c14640822a18392b50c985",
   "title": "facebook",
   "username": "genico@fb",
   "url": "",
-  "notes": "this is the password for facebook created at fitst time",
+  "notes": "this is the password for facebook created at first time",
   "folder": "facebook",
   "createdAt": "2025-09-10T09:34:56.212Z",
   "updatedAt": "2025-09-10T19:57:54.917Z"
-  }```
+}
+```
 
-5. **GET** `/api/password/:id?reveal=true`
+> Users can only access their own vault items.
 
-- **Action**: Retrieve a specific vault item by ID including the decrypted password.
-- **Query Parameters**:
-- reveal=true → returns the real decrypted password.
-- **Access**: Authenticated users only.
-- **Response Example:**
-  ```json
-  {
-    "id": "68c14640822a18392b50c985",
-    "title": "facebook",
-    "username": "genico@fb",
-    "url": "",
-    "notes": "this is the password for facebook created at fitst time",
-    "folder": "facebook",
-    "createdAt": "2025-09-10T09:34:56.212Z",
-    "updatedAt": "2025-09-10T19:57:54.917Z",
-    "password": "212121"
-  }
-````
+---
 
-6. **PATCH** `/api/password/:id`
+## 5. Reveal Decrypted Password
 
-- **Action**: Update a specific vault item by ID.
+### `GET /api/password/:id?reveal=true`
 
-7. **DELETE** `/api/password/:id`
+Retrieve a vault item including the decrypted password.
 
-- **Action**: Delete a specific vault item by ID.
+### Query Parameters
 
-# Admin Extended Password Management
+| Parameter | Value | Description |
+| ---------- | ----- | ----------- |
+| `reveal` | `true` | Returns decrypted password |
 
-## Admins can manage all users’ vault items:
+### Example Response
 
-1. **GET** `/api/password/admin/all`
+```json
+{
+  "id": "68c14640822a18392b50c985",
+  "title": "facebook",
+  "username": "genico@fb",
+  "url": "",
+  "notes": "this is the password for facebook created at first time",
+  "folder": "facebook",
+  "createdAt": "2025-09-10T09:34:56.212Z",
+  "updatedAt": "2025-09-10T19:57:54.917Z",
+  "password": "212121"
+}
+```
 
-- **Action**: Retrieve all vault items from all users.
+---
 
-2. **PUT** `/api/password/admin/:id`
+## 6. Update Vault Item
 
-   - **Action**: Update any vault item by ID.
+### `PATCH /api/password/:id`
 
-3. **DELETE** `/api/password/admin/:id`
-   - **Action**: Delete any vault item by ID.
-`````
+Update a specific vault item.
+
+---
+
+## 7. Delete Vault Item
+
+### `DELETE /api/password/:id`
+
+Delete a specific vault item.
+
+---
+
+# 🛡️ Admin Extended Password Management
+
+Admins can manage all users' vault items.
+
+---
+
+## 1. Get All Vault Items
+
+### `GET /api/password/admin/all`
+
+Retrieve all vault items from all users.
+
+---
+
+## 2. Update Any Vault Item
+
+### `PUT /api/password/admin/:id`
+
+Update any vault item by ID.
+
+---
+
+## 3. Delete Any Vault Item
+
+### `DELETE /api/password/admin/:id`
+
+Delete any vault item by ID.
+
+---
+
+# ⚙️ Security Features
+
+- JWT-Based Authentication
+- Password Encryption
+- OTP Email Verification
+- Role-Based Authorization
+- Secure Protected Routes
+- User-Specific Data Access
+- Admin Access Control
+
+---
+
+# 🧰 Tech Stack
+
+- Node.js
+- Express.js
+- MongoDB
+- Mongoose
+- JWT Authentication
+- bcrypt.js
+- Nodemailer
+
+---
+
+# 📌 Notes
+
+- Passwords are securely encrypted before storage
+- Users cannot access other users’ vault data
+- Admins have full system management privileges
+- OTP verification is mandatory during registration
+
+---
+
+# 📄 License
+
+This project is licensed under the MIT License.
